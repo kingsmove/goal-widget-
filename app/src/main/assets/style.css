@@ -276,3 +276,23 @@ textarea.in{height:auto;min-height:84px;padding:13px 15px;resize:none;line-heigh
 .bookprog span{font-size:13px;color:var(--t3)}
 .bookprog i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bookprog u{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+
+/* stays */
+.tstay{position:sticky;bottom:0;z-index:4;height:48px;border-top:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 6px;cursor:pointer}
+.tcol .tstay{box-shadow:inset 0 3px 0 var(--c,transparent)}
+.tstay b{font-size:12px;font-weight:700;color:var(--c,var(--t2));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tstay small{font-size:10px;color:var(--t3);font-weight:600}
+.tstay.miss b{color:var(--blue)}
+.tstay.none b{color:var(--t4)}
+.tstay.ax{cursor:default;padding:0}
+.tstay.ax b{color:var(--t3);font-size:10.5px}
+.blk.stay{z-index:2;border:1.5px dashed var(--c)}
+.blk.stay b{font-size:11px}
+.card.stay{cursor:pointer}
+.stayio{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--card2);border-radius:14px;padding:12px 14px}
+.stayio div{flex:1;display:flex;flex-direction:column}
+.stayio span{font-size:12px;color:var(--t3);font-weight:600}
+.stayio b{font-size:14.5px}
+.stayio em{font-style:normal;font-size:18px;font-weight:700;color:var(--t1)}
+.stayio i{font-style:normal;color:var(--t4)}
+.night{margin:-2px 20px 8px;font-size:13px;font-weight:600;color:#7B61FF;cursor:pointer}

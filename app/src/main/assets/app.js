@@ -552,7 +552,7 @@ function vPlan() {
     const dr = d ? dayRegs(d) : [];
     const zs = dr.length ? dr.map(r => `<i style="background:${r.color}"></i>${esc(r.name)}`).join(' → ')
       : [...new Set(arr.flatMap(p => isTrip(p) && p.mv.arrTz ? [tzOf(p), p.mv.arrTz] : [tzOf(p)]))].map(z => `${TZS[z].n} 시간`).join(' → ');
-    h += `<div class="day"><span class="n">${d ? fmtD(d) : '날짜 미정'}</span>${dn && dn > 0 ? `<span class="s">Day ${dn}</span>` : ''}${d === t ? '<span class="today">오늘</span>' : ''}${d ? `<span class="zone">${zs}</span>` : ''}</div>
+    h += `<div class="day"><span class="n">${d ? fmtD(d) : '날짜 미정'}</span>${dn && dn > 0 ? `<span class="s">Day ${dn}</span>` : ''}${d === t ? '<span class="today">오늘</span>' : ''}${d ? `<span class="zone">${zs}</span>` : ''}</div>${d && nightStays(d).length ? `<div class="night" data-a="stay-edit" data-id="${nightStays(d)[0].id}">🛏 ${esc(nightStays(d)[0].name)}${nightStays(d)[0].inDate === d && nightStays(d)[0].inTime ? ` · 체크인 ${nightStays(d)[0].inTime}` : ''}</div>` : ''}
       <div class="sec" style="margin-top:0"><div class="list">${arr.map(p => planLi(p)).join('')}</div></div>`;
   }
   return h + fab('plan-add');
@@ -861,7 +861,7 @@ function vTable() {
   const colRegs = c => { const l = regionsAt(c.date, c.tz); if (l.length < 2 || !dupe(c.date)) return l; const m = l.filter(r => c.tzs.includes(r.tz)); return m.length ? m : l; };
   let axis = '';
   for (let m = TT_S; m <= TT_E; m += 60) axis += `<div class="lab" style="top:${(m - TT_S) / 30 * TT_H}px">${m === TT_E ? '24:00' : fmtM(m)}</div>`;
-  const axisCol = r => `<div class="taxis ${r ? 'r' : ''}"><div class="thead"></div><div class="tallrow"><small>시간 미정</small></div><div class="tbody" style="height:${TT_N * TT_H}px">${axis}</div></div>`;
+  const axisCol = r => `<div class="taxis ${r ? 'r' : ''}"><div class="thead"></div><div class="tallrow"><small>시간 미정</small></div><div class="tbody" style="height:${TT_N * TT_H}px">${axis}</div><div class="tstay ax"><b>오늘 밤</b><small>숙소</small></div></div>`;
   let body = '';
   cols.forEach((c, ci) => {
     const rl = colRegs(c), d = parseD(c.date), dn = dayNum(c.date);
@@ -873,8 +873,14 @@ function vTable() {
       }),
       ...c.rides.map(r => ({ ...r, kind: 'ride' })),
       ...c.carry.map(p => ({ p, s: TT_S, e: toMin(p.end), kind: 'carry' })),
+      ...stayBlocks(c).map(b => ({ ...b, p: { id: b.st.id, title: b.st.name, cat: 'stay', done: false } })),
     ]);
     const items = blocks.map(b => {
+      if (b.kind === 'stay') {
+        const sc = CATS.stay.c, top = (Math.max(b.s, TT_S) - TT_S) / 30 * TT_H, w = 100 / b.n;
+        if (b.e <= TT_S) return '';
+        return `<div class="blk stay" data-stay="${b.st.id}" style="top:${top}px;height:${TT_H - 2}px;left:calc(${b.lane * w}% + 2px);width:calc(${w}% - 4px);--c:${sc};background:${sc}26"><b>${b.io === 'in' ? '🛏 체크인' : '🧳 체크아웃'} ${b.io === 'in' ? b.st.inTime : b.st.outTime}</b></div>`;
+      }
       const c2 = byRegion ? rgColorFor(rl, tzOf(b.p)) : (CATS[b.p.cat] || CATS.etc).c;
       if (b.e <= TT_S) return '';
       const s = Math.max(b.s, TT_S), e = Math.max(Math.min(b.e, TT_E), s + (b.kind === 'ride' ? 15 : 30));
@@ -900,7 +906,7 @@ function vTable() {
     body += `<div class="tcol">
       <div class="thead" data-a="dr-edit" data-d="${c.date}" data-tz="${c.tz}" style="background:${rgFill(rl)}"><b>${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})</b><span class="${dupe(c.date) ? 'dup' : ''}">${odd(c) ? '⚠ ' : ''}${esc(rgName(rl))} · ${[...new Set(c.tzs.map(z => TZS[z].s))].join('·')}${dn && dn > 0 ? ` · D${dn}` : ''}</span></div>
       <div class="tallrow">${all}</div>
-      <div class="tbody" data-ci="${ci}" style="height:${TT_N * TT_H}px">${items}${now}</div></div>`;
+      <div class="tbody" data-ci="${ci}" style="height:${TT_N * TT_H}px">${items}${now}</div>${stayCell(c)}</div>`;
   });
   ui.ttCols = cols;
   return h + `<div class="tt" id="tt"><div class="tgrid">${axisCol(false)}${body}${axisCol(true)}</div></div>` + fab('plan-add');
@@ -925,7 +931,7 @@ function bindTable() {
   tt.addEventListener('click', e => {
     if (ui.ttDragged) { ui.ttDragged = false; return; }
     const blk = e.target.closest('.blk');
-    if (blk) { e.stopPropagation(); planForm(byId('plans', blk.dataset.id)); return; }
+    if (blk) { e.stopPropagation(); if (blk.dataset.stay) stayForm(byId('places', blk.dataset.stay)); else planForm(byId('plans', blk.dataset.id)); return; }
     const tb = e.target.closest('.tbody[data-ci]'); if (!tb) return;
     const c = ui.ttCols[+tb.dataset.ci], y = e.clientY - tb.getBoundingClientRect().top;
     planForm(null, { date: c.date, tz: c.tz, time: fmtM(TT_S + Math.max(0, Math.floor(y / TT_H)) * 30) });
@@ -971,9 +977,10 @@ function bindTable() {
 
 /* ============ PLACES ============ */
 function vPlace() {
-  const spots = S.places.filter(x => !isHub(x)), hubs = S.places.filter(isHub);
+  const spots = S.places.filter(x => !isHub(x) && !isStay(x)), hubs = S.places.filter(isHub), nStay = S.places.filter(isStay).length;
   let h = hd('장소', `<button class="ib" data-a="tab" data-k="map">${ico('globe')}</button>`);
-  h += `<div class="sec" style="margin-top:0"><div class="seg">${[['spot', `가볼 곳 ${spots.length}`], ['hub', `공항·정류장 ${hubs.length}`]].map(([k, n]) => `<button class="${(ui.placeView || 'spot') === k ? 'on' : ''}" data-a="pview" data-k="${k}">${n}</button>`).join('')}</div></div>`;
+  h += `<div class="sec" style="margin-top:0"><div class="seg">${[['spot', `가볼 곳 ${spots.length}`], ['stay', `숙소 ${nStay}`], ['hub', `공항·정류장 ${hubs.length}`]].map(([k, n]) => `<button class="${(ui.placeView || 'spot') === k ? 'on' : ''}" data-a="pview" data-k="${k}">${n}</button>`).join('')}</div></div>`;
+  if (ui.placeView === 'stay') return h + vStays();
   if (ui.placeView === 'hub') {
     const groups = Object.keys(HUBK).map(k => [k, hubs.filter(x => hubKind(x) === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length);
     if (!hubs.length) return h + `<div class="sec"><div class="list">${empty('공항·정류장이 없어요', '인천공항, SFO, 플릭스버스 정류장처럼<br>타고 내리는 곳을 모아두면 일정에서 골라 쓸 수 있어요')}</div></div>` + fab('hub-add');
@@ -1004,6 +1011,7 @@ function placeLi(p) {
     ${nph ? `<span class="sub">${ico('image', 'i s')}</span>` : ''}<span class="chev">${ico('chev', 'i s')}</span></div>`;
 }
 function placeDetail(id) {
+  if (isStay(byId('places', id))) return stayForm(byId('places', id));
   const p = byId('places', id); if (!p) return;
   const st = stOf(p), c = CATS[p.cat] || CATS.etc;
   const phs = S.photos.filter(x => x.placeId === p.id);

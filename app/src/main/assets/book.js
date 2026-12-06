@@ -144,10 +144,11 @@ async function buildBook(o, progress) {
   for (const d of days) {
     const e = diaryOf(d), plans = plansAll.filter(p => p.date === d).sort(planSort), phs = phAll.filter(p => p.date === d);
     const dx = exps.filter(x => x.date === d), dsum = dx.reduce((a, x) => a + toKRW(num(x.amount), x.cur), 0);
-    if (!(e && (e.text || e.title)) && !(inc('plan') && plans.length) && !(inc('photo') && phs.length)) continue;
+    if (!(e && (e.text || e.title)) && !(inc('plan') && plans.length) && !(inc('photo') && phs.length) && !nightStays(d).length) continue;
     const regs = dayRegs(d), dn = dayNum(d);
     let h = `<section class="day"><div class="dh"><div><div class="dn">${dn > 0 ? 'DAY ' + dn : ''}</div><h2>${fmtLong(d)}</h2></div>
       <div class="rg">${regs.map(r => `<span style="background:${r.color}">${esc(r.name)}</span>`).join('')}${e && e.mood ? `<em>${e.mood}</em>` : ''}</div></div>`;
+    const ns = nightStays(d)[0]; if (ns) h += `<div class="bed">🛏 ${esc(ns.name)}${ns.inDate === d && ns.inTime ? ` · 체크인 ${ns.inTime}` : ''}</div>`;
     if (inc('diary') && e && (e.title || e.text)) h += `<article>${e.title ? `<h3>${esc(e.title)}</h3>` : ''}${e.text ? `<p>${esc(e.text).replace(/\n/g, '<br>')}</p>` : ''}</article>`;
     if (inc('plan') && plans.length) h += `<ol class="tl">${plans.map(p => { const tr = isTrip(p) ? tripInfo(p) : null, pl = p.placeId && !tr ? byId('places', p.placeId) : null;
       return `<li class="${p.done ? 'ok' : ''}"><span class="t">${p.time ? p.time + `<small>${TZS[tzOf(p)].s}</small>` : '·'}</span><span class="c">${tr && tr.mode ? tr.mode.n + ' · ' : ''}<b>${esc(p.title)}</b>${pl ? ` <small>${esc(pl.name)}</small>` : ''}${tr && tr.arr ? ` <small>${esc(tr.arr)}${tr.dur ? ' · ' + tr.dur : ''}</small>` : ''}${p.memo ? `<small class="m">${esc(p.memo)}</small>` : ''}</span></li>`; }).join('')}</ol>`;
@@ -204,6 +205,7 @@ article{margin-top:20px}article h3{font-size:19px;margin-bottom:6px}article p{fo
 .ph{display:grid;gap:8px;margin-top:20px}.ph.n1{grid-template-columns:1fr}.ph.n2{grid-template-columns:1fr 1fr}.ph.n3{grid-template-columns:1fr 1fr 1fr}
 .ph figure{break-inside:avoid}.ph img{width:100%;border-radius:12px;display:block;aspect-ratio:1;object-fit:cover}.ph.n1 img{aspect-ratio:auto}
 .ph figcaption{font-size:12.5px;color:#6B7684;margin-top:4px}
+.bed{margin-top:12px;font-size:14px;color:#7B61FF;font-weight:700}
 .spent{margin-top:16px;font-size:13px;color:#8B95A1;text-align:right}
 .money .total{font-size:32px;font-weight:800;margin:6px 0 16px}
 .bars div{display:grid;grid-template-columns:90px 1fr 110px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
