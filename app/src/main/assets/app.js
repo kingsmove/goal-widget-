@@ -75,6 +75,7 @@ const MODS = {
   photo: { n: '사진', i: 'image', c: '#FF4FA3' },
   book: { n: '예약', i: 'ticket', c: '#7B61FF' },
   diary: { n: '일기', i: 'edit', c: '#F5A623' },
+  check: { n: '준비', i: 'check', c: '#00B386' },
 };
 
 /* ============ time zones ============ */
@@ -427,7 +428,7 @@ function render() {
   $('#mapScreen').classList.toggle('on', isMap);
   $('#screen').style.display = isMap ? 'none' : '';
   if (isMap) { ensureMap(); return; }
-  const fn = { home: vHome, plan: vPlan, place: vPlace, money: vMoney, photo: vPhoto, book: vBook, diary: () => vDiary() }[ui.tab] || vHome;
+  const fn = { home: vHome, plan: vPlan, place: vPlace, money: vMoney, photo: vPhoto, book: vBook, diary: () => vDiary(), check: () => vCheck() }[ui.tab] || vHome;
   $('#screen').innerHTML = fn();
   hydrate($('#screen'));
   if (ui.tab === 'money') tipCalc();
@@ -473,6 +474,7 @@ function vHome() {
   if (en.includes('money')) stats.push(['money', '쓴 돈', fmtShortKRW(total)]);
   if (en.includes('place')) stats.push(['place', '저장한 장소', S.places.length + '곳']);
   if (en.includes('photo')) stats.push(['photo', '사진', S.photos.length + '장']);
+  if (en.includes('check') && S.check) { const all = [...S.check.tasks.items, ...S.check.pack.items]; stats.push(['check', '준비', `${all.filter(i => i.done).length}/${all.length}`]); }
   if (en.includes('book') && stats.length < 3) stats.push(['book', '예약', S.bookings.length + '건']);
   if (stats.length) h += `<div class="stats" style="grid-template-columns:repeat(${stats.length},1fr)">${stats.map(s => `<button class="stat" data-a="tab" data-k="${s[0]}" style="text-align:left"><div class="sub">${s[1]}</div><div class="v">${s[2]}</div></button>`).join('')}</div>`;
 

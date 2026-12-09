@@ -296,3 +296,16 @@ textarea.in{height:auto;min-height:84px;padding:13px 15px;resize:none;line-heigh
 .stayio em{font-style:normal;font-size:18px;font-weight:700;color:var(--t1)}
 .stayio i{font-style:normal;color:var(--t4)}
 .night{margin:-2px 20px 8px;font-size:13px;font-weight:600;color:#7B61FF;cursor:pointer}
+
+/* checklist */
+.chk-sec{padding:16px 16px 12px}
+.chk-sh{cursor:pointer;gap:8px}
+.chk-items{margin-top:8px}
+.chk-it{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.chk-it .m{flex:1;min-width:0;cursor:pointer}
+.chk-it .t{font-size:15px;line-height:1.4}
+.chk-it .d{font-size:12.5px;color:var(--t3);margin-top:2px}
+.chk-it.done .t{color:var(--t4);text-decoration:line-through}
+.chk-add{display:flex;align-items:center;gap:10px;padding:10px 2px 2px;color:var(--t4)}
+.chk-add input{flex:1;border:0;background:none;outline:none;font-size:15px;height:30px}
+.stats .stat{min-width:0}
