@@ -309,3 +309,7 @@ textarea.in{height:auto;min-height:84px;padding:13px 15px;resize:none;line-heigh
 .chk-add{display:flex;align-items:center;gap:10px;padding:10px 2px 2px;color:var(--t4)}
 .chk-add input{flex:1;border:0;background:none;outline:none;font-size:15px;height:30px}
 .stats .stat{min-width:0}
+.gift-av{width:26px;height:26px;border-radius:50%;background:#FF5C8A1F;color:#E8457A;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.chk-it .gift-pr{font-size:14px;font-weight:600;color:var(--t2);flex:none}
+.chk-it.done .gift-pr{color:var(--t4)}
+.chk-it .d .i.xs{width:12px;height:12px;vertical-align:-1px;margin-right:2px}
